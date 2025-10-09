@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreHotelRequest;
 use App\Http\Requests\UpdateHotelRequest;
+use App\Http\Resources\HotelCollection;
+use App\Http\Resources\HotelResource;
+use App\Http\Resources\HotelPictureResource;
 use App\Models\Hotel;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -13,11 +16,11 @@ class HotelController extends Controller
 {
     /**
      * GET /api/hotels
-     * Liste paginée, filtres, tri
+     * Liste paginée avec filtres et tri
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Hotel::query();
+        $query = Hotel::with('pictures');
 
         // 🔍 Filtre simple (nom, ville, pays)
         if ($request->has('q')) {
@@ -32,8 +35,8 @@ class HotelController extends Controller
         // 🔀 Tri
         $sort = $request->get('sort', 'id');
         $order = $request->get('order', 'asc');
-        $allowedSorts = ['name','city','price_per_night'];
-        if (in_array($sort, $allowedSorts) && in_array($order, ['asc','desc'])) {
+        $allowedSorts = ['name', 'city', 'price_per_night'];
+        if (in_array($sort, $allowedSorts) && in_array($order, ['asc', 'desc'])) {
             $query->orderBy($sort, $order);
         }
 
@@ -41,14 +44,8 @@ class HotelController extends Controller
         $perPage = (int) $request->get('per_page', 10);
         $hotels = $query->paginate($perPage)->appends($request->query());
 
-        return response()->json([
-            'data' => $hotels->items(),
-            'meta' => [
-                'page' => $hotels->currentPage(),
-                'per_page' => $hotels->perPage(),
-                'total' => $hotels->total(),
-            ]
-        ]);
+        // 💎 Utilisation de la Resource Collection
+        return (new HotelCollection($hotels))->response();
     }
 
     /**
@@ -62,7 +59,7 @@ class HotelController extends Controller
             return response()->json(['error' => 'Hotel not found'], 404);
         }
 
-        return response()->json(['data' => $hotel]);
+        return (new HotelResource($hotel))->response();
     }
 
     /**
@@ -71,7 +68,7 @@ class HotelController extends Controller
     public function store(StoreHotelRequest $request): JsonResponse
     {
         $hotel = Hotel::create($request->validated());
-        return response()->json(['data' => $hotel], 201);
+        return (new HotelResource($hotel))->response()->setStatusCode(201);
     }
 
     /**
@@ -86,7 +83,7 @@ class HotelController extends Controller
         }
 
         $hotel->update($request->validated());
-        return response()->json(['data' => $hotel]);
+        return (new HotelResource($hotel))->response();
     }
 
     /**
@@ -106,6 +103,7 @@ class HotelController extends Controller
 
     /**
      * GET /api/v1/hotels/{hotel}/pictures
+     * Retourne la liste des images avec position
      */
     public function pictures($hotel): JsonResponse
     {
@@ -116,7 +114,9 @@ class HotelController extends Controller
         }
 
         return response()->json([
-            'data' => $hotel->pictures->sortBy('position')->values()
+            'data' => HotelPictureResource::collection(
+                $hotel->pictures->sortBy('position')->values()
+            )
         ]);
     }
 }
