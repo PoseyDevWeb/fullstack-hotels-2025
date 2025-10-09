@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Services;
+
+use App\Helpers\ImageHelper;
+use App\Models\Hotel;
+use App\Models\HotelPicture;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+class PictureService
+{
+    public function storePicture(Hotel $hotel, UploadedFile $file): HotelPicture
+    {
+        // Utiliser ImageHelper pour générer le nom selon le format: hotel_idhotel_nom.ext
+        $filename = ImageHelper::generateHotelFileName($hotel->id, $hotel->name, $file);
+        
+        // Stocker dans app/public/hotels/ directement (pas de sous-dossier par ID)
+        $path = $file->storeAs("public/hotels", $filename);
+        
+        // Récupérer la taille du fichier
+        $filesize = $file->getSize();
+
+        return $hotel->pictures()->create([
+            'filepath' => "hotels/{$filename}",
+            'filesize' => $filesize,
+            'position' => $hotel->pictures()->count() + 1,
+        ]);
+    }
+
+    public function updatePicturePosition(HotelPicture $picture, array $data): void
+    {
+        $picture->update(['position' => $data['position']]);
+    }
+
+    public function deletePicture(HotelPicture $picture): void
+    {
+        // Supprimer le fichier physique
+        if ($picture->filepath && Storage::exists("public/{$picture->filepath}")) {
+            Storage::delete("public/{$picture->filepath}");
+        }
+        
+        // Supprimer l'enregistrement en base
+        $picture->delete();
+    }
+}

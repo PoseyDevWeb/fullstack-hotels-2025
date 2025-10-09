@@ -22,7 +22,6 @@ class HotelController extends Controller
         if ($request->has('q')) {
             $search = $request->get('q');
             $query->where(function($q) use ($search) {
-                // PostgreSQL: ILIKE pour recherche insensible à la casse
                 // Recherche dans nom, ville et description
                 $q->where('name', 'ILIKE', "%{$search}%")
                   ->orWhere('city', 'ILIKE', "%{$search}%")
@@ -85,7 +84,7 @@ class HotelController extends Controller
         try {
             $hotel = Hotel::create($request->all());
 
-            return response()->json(['data' => $hotel], 201);
+            return response()->json(['data' => $hotel]);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Unable to create hotel'], 500);
         }
@@ -127,5 +126,22 @@ class HotelController extends Controller
         } catch (\Exception $e) {
             return response()->json(['error' => 'Unable to delete hotel'], 500);
         }
+    }
+
+    /**
+     * GET /api/v1/hotels/{hotel}/pictures
+     * Liste les images d'un hôtel
+     */
+    public function pictures($hotel): JsonResponse
+    {
+        $hotel = Hotel::with('pictures')->find($hotel);
+
+        if (!$hotel) {
+            return response()->json(['error' => 'Hotel not found'], 404);
+        }
+
+        return response()->json([
+            'data' => $hotel->pictures->sortBy('position')->values()
+        ]);
     }
 }
