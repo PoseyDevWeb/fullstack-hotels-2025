@@ -11,7 +11,7 @@ class HotelController extends Controller
 {
     public function index()
     {
-        $perPage = request()->query('per_page', 15);
+        $perPage = request()->query('per_page', 10);
 
         $hotels = Hotel::query()
             ->when(request('q'), fn($q) => $q->where('name', 'like', '%' . request('q') . '%')
