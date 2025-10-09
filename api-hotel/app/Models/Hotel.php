@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Class Hotel
+ *
+ * @property int $id
+ * @property string $name
+ * @property string|null $address1
+ * @property string|null $address2
+ * @property string $zipcode
+ * @property string $city
+ * @property string $country
+ * @property float|null $lat
+ * @property float|null $lng
+ * @property string|null $description
+ * @property int $max_capacity
+ * @property float $price_per_night
+ */
+class Hotel extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'name',
+        'address1',
+        'address2',
+        'zipcode',
+        'city',
+        'country',
+        'lat',
+        'lng',
+        'description',
+        'max_capacity',
+        'price_per_night',
+    ];
+
+    protected $casts = [
+        'lat' => 'float',
+        'lng' => 'float',
+        'max_capacity' => 'integer',
+        'price_per_night' => 'decimal:2',
+    ];
+
+    /**
+     * Relations
+     */
+    public function pictures()
+    {
+        return $this->hasMany(HotelPicture::class, 'hotel_id');
+    }
+}
+
