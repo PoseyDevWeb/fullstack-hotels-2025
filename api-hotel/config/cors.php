@@ -23,8 +23,10 @@ return [
     |--------------------------------------------------------------------------
     | Ici ton frontend Next.js
     */
-    'allowed_origins' => ['http://localhost:3000'],
-
+    'allowed_origins' => [
+        env('FRONT_URL'),
+        env('FRONT_URL_PROD'),
+    ],
     /*
     |--------------------------------------------------------------------------
     | Headers autorisés

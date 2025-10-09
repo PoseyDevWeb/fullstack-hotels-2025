@@ -16,7 +16,7 @@ class PictureService
         $filename = ImageHelper::generateHotelFileName($hotel->id, $hotel->name, $file);
         
         // Stocker dans app/public/hotels/ directement (pas de sous-dossier par ID)
-        $path = $file->storeAs("public/hotels", $filename);
+        $path = $file->storeAs("hotels", $filename, "public");
         
         // Récupérer la taille du fichier
         $filesize = $file->getSize();
