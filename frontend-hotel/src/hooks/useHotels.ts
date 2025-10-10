@@ -1,21 +1,44 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '@/services/api'
 
-export interface Hotel {
+// export interface Hotel {
+//   id: number
+//   name: string
+//   city: string
+//   price_per_night: number
+//   max_capacity: number
+//   description: string
+//   pictures?: Array<{
+//     id?: number
+//     filepath?: string
+//     url?: string
+//     path?: string
+//     src?: string
+//     filename?: string
+//   }>
+// }
+
+export type HotelPicture = {
+  id?: number
+  filepath?: string
+  url?: string
+  position?: number
+}
+
+export type Hotel = {
   id: number
   name: string
-  city: string
-  price_per_night: number
-  max_capacity: number
-  description: string
-  pictures?: Array<{
-    id?: number
-    filepath?: string
-    url?: string
-    path?: string
-    src?: string
-    filename?: string
-  }>
+  address1?: string
+  address2?: string | null
+  zipcode?: string
+  city?: string
+  country?: string
+  lat?: number
+  lng?: number
+  description?: string
+  max_capacity?: number
+  price_per_night?: number
+  pictures?: HotelPicture[]
 }
 
 interface ApiResponse {

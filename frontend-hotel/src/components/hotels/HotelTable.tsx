@@ -55,7 +55,7 @@ export const HotelTable = ({ hotels }: { hotels: Hotel[] }) => (
                 borderColor="gray.200"
               >
                 {(() => {
-                  // Essayer différents formats possibles
+                  
                   const firstPicture = hotel.pictures?.[0]
                   const imageSrc = firstPicture?.filepath 
                   
