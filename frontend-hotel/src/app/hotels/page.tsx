@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Box, Button, Heading, Flex, Link } from '@chakra-ui/react'
 import { useHotels } from '@/hooks/useHotels'
 import { HotelSearchBar } from '@/components/hotels/HotelSearchBar'
