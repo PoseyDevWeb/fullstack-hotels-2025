@@ -17,6 +17,7 @@ class UploadPictureRequest extends FormRequest
     {
         return [
             'picture' => 'required|file|mimes:jpeg,png,webp|max:5120', // taille en KB
+            'position' => 'nullable|integer|min:1',
         ];
     }
 

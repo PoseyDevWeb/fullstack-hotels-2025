@@ -6,10 +6,14 @@ const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').re
  * apiFetch générique (pour endpoints de l'API, p.ex. /hotels)
  */
 export async function apiFetch<T = unknown>(endpoint: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${endpoint}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
+    const headers: HeadersInit = {}
+    // ⚠️ Si ce n’est pas du FormData, on ajoute le Content-Type JSON
+    if (!(options?.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json'
+    }
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      headers,  ...options,
+    })
 
   if (!res.ok) {
     const body = await res.text().catch(() => '')

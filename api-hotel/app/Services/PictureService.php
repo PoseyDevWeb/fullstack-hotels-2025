@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class PictureService
 {
-    public function storePicture(Hotel $hotel, UploadedFile $file): HotelPicture
+    public function storePicture(Hotel $hotel, UploadedFile $file, ?int $position = null): HotelPicture
     {
         // Utiliser ImageHelper pour générer le nom selon le format: hotel_idhotel_nom.ext
         $filename = ImageHelper::generateHotelFileName($hotel->id, $hotel->name, $file);
@@ -21,10 +21,13 @@ class PictureService
         // Récupérer la taille du fichier
         $filesize = $file->getSize();
 
+        // Utiliser la position fournie ou calculer automatiquement
+        $finalPosition = $position ?? ($hotel->pictures()->count() + 1);
+
         return $hotel->pictures()->create([
             'filepath' => "hotels/{$filename}",
             'filesize' => $filesize,
-            'position' => $hotel->pictures()->count() + 1,
+            'position' => $finalPosition,
         ]);
     }
 
