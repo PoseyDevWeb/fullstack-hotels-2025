@@ -1,0 +1,53 @@
+# Docker ignore pour le projet racine
+
+# Git
+.git
+.gitignore
+
+# Documentation
+*.md
+README*.md
+docs/
+
+# Docker
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+
+# Environnement
+.env
+.env.*
+env.example
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache/
+.next/
+node_modules/
+vendor/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests
+coverage/
+.nyc_output/
+
+# Build
+dist/
+build/
+out/
+
+# Temporary files
+tmp/
+temp/

@@ -4,31 +4,14 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\HotelController;
 use App\Http\Controllers\Api\V1\HotelPictureController;
 
-Route::get('/test', function () {
-    return response()->json(['message' => 'API routes working']);
-});
 
-Route::get('/debug/db', function () {
-    try {
-        $connection = \DB::connection()->getPdo();
-        $driver = \DB::connection()->getDriverName();
-        $database = \DB::connection()->getDatabaseName();
-        
-        $hotels = \App\Models\Hotel::select('id', 'name', 'city')->limit(5)->get();
-        
-        return response()->json([
-            'driver' => $driver,
-            'database' => $database,
-            'connection' => 'OK',
-            'sample_hotels' => $hotels->toArray(),
-            'total_hotels' => \App\Models\Hotel::count()
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'error' => $e->getMessage(),
-            'connection' => 'FAILED'
-        ], 500);
-    }
+// Route de santé pour Docker healthcheck
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'healthy',
+        'timestamp' => now(),
+        'service' => 'hotels-api'
+    ]);
 });
 
 Route::prefix('v1')
@@ -54,3 +37,11 @@ Route::prefix('v1')
     });
 });
 
+// Route pour obtenir les statistiques
+Route::get('/stats', function () {
+    return response()->json([
+        'total_hotels' => \App\Models\Hotel::count(),
+        'total_pictures' => \App\Models\HotelPicture::count(),
+        'last_updated' => now(),
+    ]);
+});
