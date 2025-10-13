@@ -30,9 +30,6 @@ export default function HotelFormPhotos({ photos, existingPictures }: Props) {
       
       {photos.files.length > 0 && (
         <Box>
-          <Text mb={3} fontWeight="medium" color="gray.600">
-            Définir les positions des photos (1 = photo principale)
-          </Text>
           <Text fontSize="sm" color="gray.500" mb={3}>
             💡 Conseil : Choisissez des positions différentes ou laissez vides pour attribution automatique. 
             Vous pourrez modifier les positions après l'enregistrement.

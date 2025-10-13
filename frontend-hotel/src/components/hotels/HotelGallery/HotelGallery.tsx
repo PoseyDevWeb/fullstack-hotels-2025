@@ -53,7 +53,6 @@ export default function HotelGallery({ pictures = [], hotelId, onUpdate }: Props
 
     if (otherIndex !== -1) {
       // Échange localement
-      const temp = updated[otherIndex].position
       updated[otherIndex].position = updated[currentIndex].position
       updated[currentIndex].position = newPos ?? undefined
 
@@ -80,11 +79,11 @@ export default function HotelGallery({ pictures = [], hotelId, onUpdate }: Props
             return copy
           })
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Erreur MAJ position:', err)
         toast({
           title: 'Erreur serveur',
-          description: err.message || 'Impossible de mettre à jour la position',
+          description: (err as Error)?.message || 'Impossible de mettre à jour la position',
           status: 'error',
           duration: 4000,
         })
@@ -109,11 +108,11 @@ export default function HotelGallery({ pictures = [], hotelId, onUpdate }: Props
             return copy
           })
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Erreur MAJ position:', err)
         toast({
           title: 'Erreur serveur',
-          description: err.message || 'Impossible de mettre à jour la position',
+          description: (err as Error)?.message || 'Impossible de mettre à jour la position',
           status: 'error',
           duration: 4000,
         })

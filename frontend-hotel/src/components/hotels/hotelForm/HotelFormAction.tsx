@@ -41,7 +41,6 @@ export default function HotelFormActions({ form, photos, isEdit }: Props) {
       await form.submit(photos.files)
       
       const action = isEdit ? 'modifié' : 'créé'
-      const actionCapitalized = isEdit ? 'Modifié' : 'Créé'
       
       toast({ 
         title: 'Succès', 
@@ -51,11 +50,12 @@ export default function HotelFormActions({ form, photos, isEdit }: Props) {
       
       // Redirection vers /hotels après le toast de succès
       router.push('/hotels')
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const e = err as Error
       const action = isEdit ? 'modifier' : 'créer'
       toast({
         title: 'Erreur',
-        description: err.message || `Impossible de ${action} l'hôtel`,
+        description: e?.message || `Impossible de ${action} l'hôtel`,
         status: 'error',
       })
     }

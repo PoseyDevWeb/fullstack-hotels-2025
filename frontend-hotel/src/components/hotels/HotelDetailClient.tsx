@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   Box, Heading, Text, Stack, Badge, Button, Flex,
   Spinner, useToast, Link as ChakraLink,
@@ -9,46 +9,27 @@ import NextLink from 'next/link'
 import { useRouter } from 'next/navigation'
 import HotelGallery from './HotelGallery/HotelGallery'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import { deleteHotel as deleteHotelApi, getHotel } from '@/services/api' // ✅ ajout getHotel
-import type { Hotel } from '@/hooks/useHotels'
+import { useHotel } from '@/hooks/useHotel'
+import { useDeleteHotel } from '@/hooks/useHotelMutations'
 
 interface Props {
   hotelId: string
 }
 
 export default function HotelDetailClient({ hotelId }: Props) {
-  const [hotel, setHotel] = useState<Hotel | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { data: hotel, isLoading } = useHotel(hotelId)
   const [deleting, setDeleting] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const toast = useToast()
   const router = useRouter()
 
- // ✅ Charger directement depuis l’API
-  useEffect(() => {
-    if (!hotelId) return
-
-    const fetchHotel = async () => {
-      try {
-        setLoading(true)
-        const data = (await getHotel(hotelId)) as Hotel // 👈 on caste le type ici
-        setHotel(data)
-      } catch (err: any) {
-        console.error('Erreur lors du chargement de l’hôtel :', err)
-        setHotel(null)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchHotel()
-  }, [hotelId])
+  const deleteMutation = useDeleteHotel()
 
 
   const handleDelete = async () => {
     setDeleting(true)
     try {
-      await deleteHotelApi(hotelId)
+      await deleteMutation.mutateAsync(hotelId)
       toast({
         title: 'Supprimé',
         description: "L’hôtel a été supprimé",
@@ -57,10 +38,11 @@ export default function HotelDetailClient({ hotelId }: Props) {
         isClosable: true,
       })
       router.push('/hotels')
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const e = err as Error
       toast({
         title: 'Erreur',
-        description: err?.message || 'Impossible de supprimer',
+        description: e?.message || 'Impossible de supprimer',
         status: 'error',
       })
     } finally {
@@ -69,7 +51,7 @@ export default function HotelDetailClient({ hotelId }: Props) {
     }
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <Flex align="center" justify="center" py={20}>
         <Spinner size="xl" />
@@ -89,7 +71,7 @@ export default function HotelDetailClient({ hotelId }: Props) {
     )
   }
 
-  const address = [hotel.address1, hotel.address2, hotel.zipcode, hotel.city, hotel.country]
+  const address = [hotel!.address1, hotel!.address2, hotel!.zipcode, hotel!.city, hotel!.country]
     .filter(Boolean)
     .join(', ')
 

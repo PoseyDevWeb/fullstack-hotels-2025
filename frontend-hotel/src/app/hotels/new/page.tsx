@@ -1,17 +1,15 @@
 // src/app/hotels/new/page.tsx
-'use client'
-
-import HotelForm from '@/components/hotels/hotelForm/HotelForm'
+import HotelFormClient from '@/components/hotels/hotelForm/HotelFormClient'
 import { Box } from '@chakra-ui/react'
-import { useSearchParams } from 'next/navigation'
+import { Suspense } from 'react'
 
 export default function HotelNewPage() {
-  const search = useSearchParams()
-  const id = search?.get('id') ?? undefined
-
   return (
     <Box maxW="900px" mx="auto" py={8} px={4}>
-      <HotelForm hotelId={id} />
+      <Suspense fallback={null}>
+        <HotelFormClient />
+      </Suspense>
     </Box>
   )
 }
+
