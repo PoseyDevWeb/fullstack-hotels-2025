@@ -17,8 +17,23 @@ export default function HotelFormActions({ form, photos, isEdit }: Props) {
 
   const handleSubmit = async () => {
     try {
+      // ✅ Valider les champs du formulaire
+      const valid = form.validate()
+      if (!valid) {
+        toast({
+          title: 'Champs invalides',
+          description: "Veuillez corriger les erreurs mises en évidence",
+          status: 'error',
+        })
+        return
+      }
       // ✅ Validation des positions avant envoi
       if (!photos.validatePositions()) {
+        toast({
+          title: 'Positions invalides',
+          description: 'Chaque photo doit avoir une position unique et positive',
+          status: 'error',
+        })
         return // Arrêter si validation échoue
       }
       
@@ -48,13 +63,13 @@ export default function HotelFormActions({ form, photos, isEdit }: Props) {
 
   return (
     <HStack spacing={4}>
-      <Button colorScheme="green" onClick={handleSubmit} isLoading={form.loading}>
+      <Button colorScheme="green" onClick={handleSubmit} isLoading={form.loading} isDisabled={form.loading}>
         Enregistrer
       </Button>
       <Button onClick={() => {
         form.reset()
         photos.clearFiles()
-      }} variant="outline">
+      }} variant="outline" isDisabled={form.loading}>
         Annuler
       </Button>
     </HStack>

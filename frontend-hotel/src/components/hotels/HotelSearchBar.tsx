@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Input, Button, Flex } from '@chakra-ui/react'
+import { Input, Button, Flex, Select } from '@chakra-ui/react'
 
 interface Props {
   onSearch: (query: string) => void
@@ -25,41 +25,18 @@ export const HotelSearchBar = ({ onSearch, onSortChange }: Props) => {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         width="250px"
+        aria-label="Rechercher des hôtels par nom ou ville"
       />
-      <select 
-        value={sort} 
-        onChange={(e) => setSort(e.target.value)} 
-        style={{
-          width: '160px',
-          height: '40px',
-          padding: '0 12px',
-          border: '1px solid #e2e8f0',
-          borderRadius: '6px',
-          backgroundColor: 'white',
-          fontSize: '14px'
-        }}
-      >
+      <Select value={sort} onChange={(e) => setSort(e.target.value)} width="160px" aria-label="Trier par">
         <option value="name">Nom</option>
         <option value="city">Ville</option>
         <option value="price_per_night">Prix/nuit</option>
-      </select>
-      <select 
-        value={order} 
-        onChange={(e) => setOrder(e.target.value)} 
-        style={{
-          width: '120px',
-          height: '40px',
-          padding: '0 12px',
-          border: '1px solid #e2e8f0',
-          borderRadius: '6px',
-          backgroundColor: 'white',
-          fontSize: '14px'
-        }}
-      >
+      </Select>
+      <Select value={order} onChange={(e) => setOrder(e.target.value)} width="120px" aria-label="Ordre de tri">
         <option value="asc">Ascendant</option>
         <option value="desc">Descendant</option>
-      </select>
-      <Button colorScheme="blue" type="submit">
+      </Select>
+      <Button colorScheme="blue" type="submit" aria-label="Lancer la recherche">
         Rechercher
       </Button>
     </Flex>
