@@ -6,8 +6,17 @@ import {
 import NextLink from 'next/link'
 import Image from 'next/image'
 import { Hotel } from '@/hooks/useHotels'
+import { getBackendOrigin } from '@/services/api'
 
-export const HotelTable = ({ hotels }: { hotels: Hotel[] }) => (
+export const HotelTable = ({ hotels }: { hotels: Hotel[] }) => {
+  const origin = getBackendOrigin().replace(/\/$/, '')
+
+  const buildImageSrc = (filepath?: string) => {
+    if (!filepath) return ''
+    return filepath.startsWith('http') ? filepath : `${origin}/storage/${filepath}`
+  }
+
+  return (
   <Box overflowX="auto" borderRadius="lg" border="1px solid" borderColor="gray.200">
     <Box as="table" width="100%" style={{ borderCollapse: 'collapse' }}>
       <Box as="thead" bg="gray.50">
@@ -55,11 +64,11 @@ export const HotelTable = ({ hotels }: { hotels: Hotel[] }) => (
                 borderColor="gray.200"
               >
                 {(() => {
+                  // Chercher la photo avec position = 1, sinon prendre la première
+                  const primaryPicture = hotel.pictures?.find(p => p.position === 1) || hotel.pictures?.[0]
+                  const imageSrc = buildImageSrc(primaryPicture?.filepath)
                   
-                  const firstPicture = hotel.pictures?.[0]
-                  const imageSrc = firstPicture?.filepath 
-                  
-                  if (imageSrc && typeof imageSrc === 'string') {
+                  if (imageSrc) {
                     return (
                       <Image
                         src={imageSrc}
@@ -119,4 +128,5 @@ export const HotelTable = ({ hotels }: { hotels: Hotel[] }) => (
       </Box>
     </Box>
   </Box>
-)
+  )
+}

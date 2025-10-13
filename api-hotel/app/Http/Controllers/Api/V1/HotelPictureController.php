@@ -20,7 +20,8 @@ class HotelPictureController extends Controller
      */
     public function store(UploadPictureRequest $request, Hotel $hotel): JsonResponse
     {
-        $picture = $this->pictureService->storePicture($hotel, $request->file('picture'));
+        $position = $request->input('position');
+        $picture = $this->pictureService->storePicture($hotel, $request->file('picture'), $position);
         return response()->json(['data' => $picture], 201);
     }
 
