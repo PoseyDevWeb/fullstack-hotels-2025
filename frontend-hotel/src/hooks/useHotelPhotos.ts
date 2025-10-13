@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, ChangeEvent } from 'react'
+import type { ReturnTypeUseHotelForm } from '@/hooks/useHotelForm'
 import { useToast } from '@chakra-ui/react'
 
 export type PhotoFile = { id?: number; file: File; preview?: string; position?: number }
@@ -14,7 +15,10 @@ export type ReturnTypeUseHotelPhotos = {
   clearFiles: () => void
 }
 
-export function useHotelPhotos(form: any, existingPictures?: Array<{ position?: number }>): ReturnTypeUseHotelPhotos {
+export function useHotelPhotos(
+  form: ReturnTypeUseHotelForm,
+  existingPictures?: Array<{ position?: number }>
+): ReturnTypeUseHotelPhotos {
   const [files, setFiles] = useState<PhotoFile[]>([])
   const toast = useToast()
 

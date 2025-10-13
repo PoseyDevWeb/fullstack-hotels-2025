@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
 import { apiFetch } from '@/services/api'
+import { useQuery, keepPreviousData } from '@tanstack/react-query'
 
 // export interface Hotel {
 //   id: number
@@ -47,41 +47,28 @@ interface ApiResponse {
 }
 
 export function useHotels(query: string, sort: string, order: string, page: number) {
-  const [hotels, setHotels] = useState<Hotel[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [meta, setMeta] = useState<ApiResponse['meta']>()
+  const params = new URLSearchParams({ q: query, sort, order, page: page.toString() })
+  const queryKey = ['hotels', { q: query, sort, order, page }]
 
-  useEffect(() => {
-    const fetchHotels = async () => {
-      try {
-        setLoading(true)
-        const params = new URLSearchParams({
-          q: query,
-          sort,
-          order,
-          page: page.toString(),
-        })
-        const res = await apiFetch<ApiResponse>(`/hotels?${params}`)
-        
-        
-        setHotels(res.data || [])
-        
-        // Validation et normalisation des métadonnées de pagination
-        const validatedMeta = {
-          current_page: Number(res.meta?.current_page) || 1,
-          last_page: Number(res.meta?.last_page) || 1,
-          total: Number(res.meta?.total) || 0
-        }
-        setMeta(validatedMeta)
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Une erreur est survenue')
-      } finally {
-        setLoading(false)
+  const { data, isLoading, isError, error } = useQuery<ApiResponse>({
+    queryKey,
+    queryFn: async () => apiFetch<ApiResponse>(`/hotels?${params}`),
+    placeholderData: keepPreviousData,
+  })
+
+  const hotels = data?.data || []
+  const meta = data
+    ? {
+        current_page: Number(data.meta?.current_page) || 1,
+        last_page: Number(data.meta?.last_page) || 1,
+        total: Number(data.meta?.total) || 0,
       }
-    }
-    fetchHotels()
-  }, [query, sort, order, page])
+    : undefined
 
-  return { hotels, loading, error, meta }
+  return {
+    hotels,
+    meta,
+    loading: isLoading,
+    error: isError ? (error instanceof Error ? error.message : 'Une erreur est survenue') : null,
+  }
 }

@@ -70,7 +70,7 @@ export default function HotelFormFields({ form }: Props) {
           max={200}
           value={String(values.max_capacity ?? 1)}
           onChange={(_, valueAsNumber) =>
-            handleChange({ target: { name: 'max_capacity', value: valueAsNumber } } as any)
+            handleChange({ target: { name: 'max_capacity', value: valueAsNumber } })
           }
         >
           <NumberInputField name="max_capacity" />
@@ -85,7 +85,7 @@ export default function HotelFormFields({ form }: Props) {
           min={0}
           value={String(values.price_per_night ?? 0)}
           onChange={(_, valueAsNumber) =>
-            handleChange({ target: { name: 'price_per_night', value: valueAsNumber } } as any)
+            handleChange({ target: { name: 'price_per_night', value: valueAsNumber } })
           }
         >
           <NumberInputField name="price_per_night" />
@@ -101,7 +101,7 @@ export default function HotelFormFields({ form }: Props) {
           max={90}
           value={String(values.lat ?? 0)}
           onChange={(_, valueAsNumber) =>
-            handleChange({ target: { name: 'lat', value: valueAsNumber } } as any)
+            handleChange({ target: { name: 'lat', value: valueAsNumber } })
           }
         >
           <NumberInputField name="lat" />
@@ -117,7 +117,7 @@ export default function HotelFormFields({ form }: Props) {
           max={180}
           value={String(values.lng ?? 0)}
           onChange={(_, valueAsNumber) =>
-            handleChange({ target: { name: 'lng', value: valueAsNumber } } as any)
+            handleChange({ target: { name: 'lng', value: valueAsNumber } })
           }
         >
           <NumberInputField name="lng" />

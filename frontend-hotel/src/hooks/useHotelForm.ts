@@ -1,13 +1,15 @@
 'use client'
 
 import { useState, useEffect, ChangeEvent } from 'react'
-import { getHotel, apiFetch } from '@/services/api'
+import { getHotel } from '@/services/api'
+import { useQuery } from '@tanstack/react-query'
 import type { Hotel } from '@/hooks/useHotels'
 import type { PhotoFile } from './useHotelPhotos'
+import { useCreateHotel, useUpdateHotel, useUploadHotelPictures } from '@/hooks/useHotelMutations'
 
 type InputChange =
   | ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  | { target: { name: string; value: any } }
+  | { target: { name: string; value: unknown } }
 
 export type ReturnTypeUseHotelForm = {
   values: Partial<Hotel>
@@ -23,24 +25,27 @@ export function useHotelForm(hotelId?: string): ReturnTypeUseHotelForm {
   const [values, setValues] = useState<Partial<Hotel>>({})
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const createHotel = useCreateHotel()
+  const updateHotel = useUpdateHotel()
+  const uploadPictures = useUploadHotelPictures()
+
+  const { data: hotelData, isError: hotelError } = useQuery<Hotel>({
+    queryKey: ['hotel', hotelId as string],
+    queryFn: async () => (await getHotel(hotelId as string)) as Hotel,
+    enabled: !!hotelId,
+  })
 
   useEffect(() => {
-    if (!hotelId) return
-
-    const fetchHotel = async () => {
-      setLoading(true)
-      try {
-        const data = (await getHotel(hotelId)) as Hotel
-        setValues({ ...data })
-      } catch (err) {
-        console.error('Erreur lors du chargement de l’hôtel :', err)
-      } finally {
-        setLoading(false)
-      }
+    if (hotelData) {
+      setValues({ ...hotelData })
     }
+  }, [hotelData])
 
-    fetchHotel()
-  }, [hotelId])
+  useEffect(() => {
+    if (hotelError) {
+      console.error("Erreur lors du chargement de l’hôtel")
+    }
+  }, [hotelError])
 
   const handleChange = (e: InputChange) => {
     const { name, value } = e.target
@@ -64,7 +69,7 @@ export function useHotelForm(hotelId?: string): ReturnTypeUseHotelForm {
     ] as const
 
     required.forEach(([key, message]) => {
-      const val = (values as any)[key]
+      const val = (values as Record<string, unknown>)[key]
       if (val === undefined || val === null || String(val).trim() === '') {
         nextErrors[key] = message
       }
@@ -101,44 +106,22 @@ export function useHotelForm(hotelId?: string): ReturnTypeUseHotelForm {
     setLoading(true)
     try {
       if (!validate()) {
-        const error = new Error('Veuillez corriger les champs en erreur avant de continuer')
-        ;(error as any).code = 'VALIDATION_ERROR'
+        const error = new Error('Veuillez corriger les champs en erreur avant de continuer') as Error & { code?: string }
+        error.code = 'VALIDATION_ERROR'
         throw error
       }
       let currentHotelId = hotelId
   
       if (hotelId) {
-        await apiFetch(`/hotels/${hotelId}`, {
-          method: 'PUT',
-          body: JSON.stringify(values),
-        })
+        await updateHotel.mutateAsync({ id: hotelId, values })
       } else {
-        type ApiResponse<T> = { data: T }
-        const created = (await apiFetch('/hotels', {
-          method: 'POST',
-          body: JSON.stringify(values),
-        })) as ApiResponse<Hotel>
-        currentHotelId = created.data?.id?.toString()
+        const created = (await createHotel.mutateAsync(values)) as { data?: Hotel }
+        currentHotelId = created?.data?.id?.toString()
       }
-    // ✅ Upload photos si des fichiers sont présents
-    if (files.length && currentHotelId) {
-      await Promise.all(
-        files.map(async (fileWithPosition) => {
-          const formData = new FormData()
-          formData.append('picture', fileWithPosition.file)
-          
-          // Ajouter la position si elle est définie
-          if (fileWithPosition.position) {
-            formData.append('position', fileWithPosition.position.toString())
-          }
-
-          await apiFetch(`/hotels/${currentHotelId}/pictures`, {
-            method: 'POST',
-            body: formData,
-          })
-        })
-      )
-    }
+      // ✅ Upload photos via mutation dédiée (hook top-level + variables)
+      if (files.length && currentHotelId) {
+        await uploadPictures.mutateAsync({ hotelId: currentHotelId, files })
+      }
 
     } catch (err) {
       console.error('Erreur lors de la sauvegarde :', err)

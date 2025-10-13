@@ -9,6 +9,7 @@ import {
   IconButton,
   Flex,
 } from '@chakra-ui/react'
+import NextImage from 'next/image'
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@chakra-ui/icons'
 import { HotelPicture } from '@/hooks/useHotels'
 import { getBackendOrigin } from '@/services/api'
@@ -51,10 +52,12 @@ export default function HotelGalleryModal({ isOpen, onClose, pictures, index, se
               }
               bg="whiteAlpha.800"
             />
-            <img
+            <NextImage
               src={buildSrc(pictures[index])}
-              style={{ maxHeight: '80vh', maxWidth: '100%', objectFit: 'contain', borderRadius: 6 }}
               alt={`photo-${index}`}
+              width={1200}
+              height={900}
+              style={{ height: 'auto', width: '100%', objectFit: 'contain', borderRadius: 6, maxHeight: '80vh' }}
             />
             <IconButton
               aria-label="next"

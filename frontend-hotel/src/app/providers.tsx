@@ -2,6 +2,11 @@
 
 import { ChakraProvider, extendTheme } from '@chakra-ui/react'
 import { ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { CacheProvider } from '@emotion/react'
+import createCache from '@emotion/cache'
+import type { EmotionCache } from '@emotion/cache'
+import { useServerInsertedHTML } from 'next/navigation'
 
 // 🎨 Définition du thème personnalisé
 const theme = extendTheme({
@@ -28,6 +33,50 @@ const theme = extendTheme({
 })
 
 // 🌟 Provider global Chakra
+function EmotionCacheProvider({ children }: { children: ReactNode }) {
+  const cache = createCache({ key: 'css', prepend: true }) as EmotionCache & {
+    compat?: boolean
+    inserted: Record<string, string>
+  }
+  // compat true pour éviter certains décalages entre SSR/CSR
+  cache.compat = true
+
+  useServerInsertedHTML(() => {
+    // Inject styles SSR pour éviter mismatch
+    const inserted: Record<string, string> = cache.inserted
+    const names = Object.keys(inserted)
+    const styles = Object.values(inserted).join(' ')
+    if (names.length === 0) return null
+    return (
+      <style
+        data-emotion={`${cache.key} ${names.join(' ')}`}
+        dangerouslySetInnerHTML={{ __html: styles }}
+      />
+    )
+  })
+
+  return <CacheProvider value={cache}>{children}</CacheProvider>
+}
+
 export function Providers({ children }: { children: ReactNode }) {
-  return <ChakraProvider theme={theme}>{children}</ChakraProvider>
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 30_000,
+        retry: 1,
+        refetchOnWindowFocus: false,
+      },
+      mutations: {
+        retry: 0,
+      },
+    },
+  })
+
+  return (
+    <EmotionCacheProvider>
+      <ChakraProvider theme={theme}>
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      </ChakraProvider>
+    </EmotionCacheProvider>
+  )
 }
