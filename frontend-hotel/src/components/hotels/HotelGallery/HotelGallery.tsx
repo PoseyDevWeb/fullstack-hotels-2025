@@ -1,23 +1,11 @@
-'use client'
-
-import {
-  Box,
-  SimpleGrid,
-  Image as ChakraImage,
-  IconButton,
-  Flex,
-  useDisclosure,
-  Input,
-  Text,
-  useToast,
-} from '@chakra-ui/react'
-import { useState } from 'react'
-import {
-  CheckIcon,
-} from '@chakra-ui/icons'
-import { getBackendOrigin, apiFetch } from '@/services/api'
+import { useState,  } from 'react'
+import { useDisclosure, useToast  } from '@chakra-ui/react'
 import type { HotelPicture } from '@/hooks/useHotels'
+import PhotoGrid from './PhotoGrid'
 import HotelGalleryModal from './HotelGalerryModal'
+import DeleteConfirmDialog from './DeleteConfirmDialog'
+import { getBackendOrigin, apiFetch } from '@/services/api'
+import { DragEndEvent } from '@dnd-kit/core'
 
 interface Props {
   pictures?: HotelPicture[]
@@ -26,22 +14,46 @@ interface Props {
 }
 
 export default function HotelGallery({ pictures = [], hotelId, onUpdate }: Props) {
-  const { isOpen, onOpen, onClose } = useDisclosure()
-  const [index, setIndex] = useState(0)
   const [localPics, setLocalPics] = useState<HotelPicture[]>(pictures)
   const [editedPositions, setEditedPositions] = useState<Record<number, number | null>>({})
+  const [index, setIndex] = useState(0)
+  const [photoToDelete, setPhotoToDelete] = useState<HotelPicture | null>(null)
+  const { isOpen, onOpen, onClose } = useDisclosure()
+  const { isOpen: isConfirmOpen, onOpen: onConfirmOpen, onClose: onConfirmClose } = useDisclosure()
   const toast = useToast()
   const origin = getBackendOrigin().replace(/\/$/, '')
 
-  const buildSrc = (p?: HotelPicture) => {
-    if (!p) return ''
-    const src = p.filepath
-    if (!src) return ''
-    return src.startsWith('http') ? src : `${origin}/storage/${src}`
+  const buildSrc = (p?: HotelPicture) => p?.filepath ? (p.filepath.startsWith('http') ? p.filepath : `${origin}/storage/${p.filepath}`) : ''
+
+  const confirmDelete = (p: HotelPicture) => {
+    setPhotoToDelete(p)
+    onConfirmOpen()
   }
 
+  const handleDeleteConfirmed = async () => {
+    if (!photoToDelete) return
+    const id = photoToDelete.id
+    try {
+      if (hotelId) await apiFetch(`/hotels/${hotelId}/pictures/${id}`, { method: 'DELETE' })
+      const updated = localPics.filter(p => p.id !== id)
+        .sort((a,b)=> (a.position??Infinity)-(b.position??Infinity))
+        .map((p, i)=>({...p, position: i+1}))
+      setLocalPics(updated)
+      onUpdate?.(updated)
+      if (hotelId) {
+        await Promise.all(updated.map(p => apiFetch(`/hotels/${hotelId}/pictures/${p.id}`, { method: 'PUT', body: JSON.stringify({ position: p.position }) })))
+      }
+      toast({ title: 'Photo supprimée et positions réorganisées', status: 'success', duration: 2000 })
+    } catch (err: unknown) {
+      console.error(err)
+      toast({ title: 'Erreur lors de la suppression', status: 'error', duration: 4000 })
+    } finally {
+      setPhotoToDelete(null)
+      onConfirmClose()
+    }
+  }
 
-  const savePosition = async (id: number) => {
+  const savePosition = (id: number) => {
     const newPos = editedPositions[id]
     if (newPos === undefined) return
 
@@ -49,165 +61,85 @@ export default function HotelGallery({ pictures = [], hotelId, onUpdate }: Props
     const currentIndex = updated.findIndex(p => p.id === id)
     if (currentIndex === -1) return
 
+    // Échange si une autre photo a déjà cette position
     const otherIndex = updated.findIndex(p => p.position === newPos && p.id !== id)
-
     if (otherIndex !== -1) {
-      // Échange localement
       updated[otherIndex].position = updated[currentIndex].position
-      updated[currentIndex].position = newPos ?? undefined
+    }
+    updated[currentIndex].position = newPos ?? undefined
 
-      setLocalPics(updated)
-      onUpdate?.(updated)
+    // Réorganise toutes les positions
+    updated.sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
+    updated.forEach((p, idx) => { p.position = idx + 1 })
 
-      // 🔹 Envoie au backend pour les deux photos
-      try {
-        if (hotelId) {
-          await Promise.all([
-            apiFetch(`/hotels/${hotelId}/pictures/${updated[currentIndex].id}`, {
-              method: 'PUT',
-              body: JSON.stringify({ position: updated[currentIndex].position }),
-            }),
-            apiFetch(`/hotels/${hotelId}/pictures/${updated[otherIndex].id}`, {
-              method: 'PUT',
-              body: JSON.stringify({ position: updated[otherIndex].position }),
-            }),
-          ])
-          toast({ title: 'Positions mises à jour', status: 'success', duration: 2000 })
-          setEditedPositions(prev => {
-            const copy = { ...prev }
-            delete copy[id]
-            return copy
-          })
-        }
-      } catch (err: unknown) {
-        console.error('Erreur MAJ position:', err)
-        toast({
-          title: 'Erreur serveur',
-          description: (err as Error)?.message || 'Impossible de mettre à jour la position',
-          status: 'error',
-          duration: 4000,
-        })
-      }
+    setLocalPics(updated)
+    onUpdate?.(updated)
 
-    } else {
-      // Pas de conflit, on met juste la nouvelle position
-      updated[currentIndex].position = newPos ?? undefined
-      setLocalPics(updated)
-      onUpdate?.(updated)
+    // Supprime de editedPositions
+    setEditedPositions(prev => {
+      const copy = { ...prev }
+      delete copy[id]
+      return copy
+    })
 
-      try {
-        if (hotelId) {
-          await apiFetch(`/hotels/${hotelId}/pictures/${updated[currentIndex].id}`, {
-            method: 'PUT',
-            body: JSON.stringify({ position: updated[currentIndex].position }),
-          })
-          toast({ title: 'Position mise à jour', status: 'success', duration: 2000 })
-          setEditedPositions(prev => {
-            const copy = { ...prev }
-            delete copy[id]
-            return copy
-          })
-        }
-      } catch (err: unknown) {
-        console.error('Erreur MAJ position:', err)
-        toast({
-          title: 'Erreur serveur',
-          description: (err as Error)?.message || 'Impossible de mettre à jour la position',
-          status: 'error',
-          duration: 4000,
-        })
-      }
+    if (hotelId) {
+      Promise.all(updated.map(p =>
+        apiFetch(`/hotels/${hotelId}/pictures/${p.id}`, { method: 'PUT', body: JSON.stringify({ position: p.position }) })
+      )).catch(err => console.error(err))
     }
   }
 
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
 
-  if (localPics.length === 0) return null
+    const resolveId = (pic: HotelPicture, idx: number) => (pic.id ?? `photo-${idx}`)
+    const oldIndex = localPics.findIndex((p, idx) => resolveId(p, idx) === active.id)
+    const newIndex = localPics.findIndex((p, idx) => resolveId(p, idx) === over.id)
+
+    const newList = [...localPics]
+    const [moved] = newList.splice(oldIndex, 1)
+    newList.splice(newIndex, 0, moved)
+    newList.forEach((p, idx) => p.position = idx + 1)
+
+    setLocalPics(newList)
+    onUpdate?.(newList)
+
+    if (hotelId) {
+      Promise.all(newList.map(p =>
+        apiFetch(`/hotels/${hotelId}/pictures/${p.id}`, { method: 'PUT', body: JSON.stringify({ position: p.position }) })
+      )).catch(err => console.error(err))
+    }
+  }
+
+  if (!localPics.length) return null
 
   return (
     <>
-      <SimpleGrid columns={[2, 3, 4, 5]} spacing={3}>
-        {localPics
-          .slice() // on copie pour ne pas muter le state
-          .sort((a, b) => {
-            const posA = a.position ?? Infinity // photos sans position passent à la fin
-            const posB = b.position ?? Infinity
-            return posA - posB
-          })
-          .map((p, i) => (
-            <Box
-              key={p.id ?? i}
-              borderRadius="md"
-              overflow="hidden"
-              border="1px solid"
-              borderColor="gray.200"
-              bg="gray.50"
-              cursor="pointer"
-              onClick={() => {
-                setIndex(i)
-                onOpen()
-              }}
-            >
-              <ChakraImage
-                src={buildSrc(p)}
-                alt={`photo-${i}`}
-                objectFit="cover"
-                width="100%"
-                height="120px"
-              />
+      <PhotoGrid
+        pictures={localPics}
+        editedPositions={editedPositions}
+        setEditedPositions={setEditedPositions}
+        savePosition={savePosition}
+        confirmDelete={confirmDelete}
+        setIndex={setIndex}
+        onOpen={onOpen}
+        onDragEnd={handleDragEnd}
+        buildSrc={buildSrc}
+      />
 
-              {/* 🧮 Zone d’édition position */}
-              <Flex
-                justify="space-between"
-                align="center"
-                px={2}
-                py={1}
-                bg="gray.100"
-                borderTop="1px solid"
-                borderColor="gray.200"
-                gap={2}
-              >
-                <Text fontSize="xs" color="gray.600">
-                  Pos :
-                </Text>
-                <Input
-                  type="number"
-                  size="xs"
-                  width="55px"
-                  value={
-                    editedPositions[p.id!] !== undefined
-                      ? editedPositions[p.id!] ?? ''
-                      : p.position ?? ''
-                  }
-                  placeholder="—"
-                  onChange={(e) => {
-                    const value = e.target.value.trim()
-                    const parsed = value === '' ? null : parseInt(value, 10)
-                    setEditedPositions((prev) => ({ ...prev, [p.id!]: parsed }))
-                  }}
-                  onClick={(e) => e.stopPropagation()}
-                />
-
-                <IconButton
-                  aria-label="sauver"
-                  icon={<CheckIcon />}
-                  size="xs"
-                  colorScheme="green"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    savePosition(p.id!)
-                  }}
-                  isDisabled={editedPositions[p.id!] === undefined}
-                />
-              </Flex>
-            </Box>
-          ))}
-      </SimpleGrid>
       <HotelGalleryModal
         isOpen={isOpen}
         onClose={onClose}
         pictures={localPics}
         index={index}
         setIndex={setIndex}
+      />
+
+      <DeleteConfirmDialog
+        isOpen={isConfirmOpen}
+        onClose={onConfirmClose}
+        onConfirm={handleDeleteConfirmed}
       />
     </>
   )
