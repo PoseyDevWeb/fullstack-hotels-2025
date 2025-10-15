@@ -14,10 +14,10 @@ class PictureService
     {
         // Utiliser ImageHelper pour générer le nom selon le format: hotel_idhotel_nom.ext
         $filename = ImageHelper::generateHotelFileName($hotel->id, $hotel->name, $file);
-        
+
         // Stocker dans app/public/hotels/ directement (pas de sous-dossier par ID)
-        $path = $file->storeAs("hotels", $filename, "public");
-        
+        $path = $file->storeAs('hotels', $filename, 'public');
+
         // Récupérer la taille du fichier
         $filesize = $file->getSize();
 
@@ -42,7 +42,7 @@ class PictureService
         if ($picture->filepath && Storage::exists("public/{$picture->filepath}")) {
             Storage::delete("public/{$picture->filepath}");
         }
-        
+
         // Supprimer l'enregistrement en base
         $picture->delete();
     }
