@@ -59,7 +59,7 @@ test.describe('Hotels E2E', () => {
 
     await page.getByRole('button', { name: /Enregistrer|Créer/i }).click()
 
-    // After submit, be resilient: toast may disappear due to immediate redirect
+    // Après l’envoi, rester résilient : le toast peut disparaître à cause d’une redirection immédiate
     try {
       await page.getByRole('alert').getByText(/Hôtel (créé|modifié) avec succès/i).waitFor({
         state: 'visible',
