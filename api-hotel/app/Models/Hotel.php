@@ -54,4 +54,3 @@ class Hotel extends Model
         return $this->hasMany(HotelPicture::class, 'hotel_id');
     }
 }
-

@@ -21,24 +21,13 @@ class UploadPictureRequest extends FormRequest
         ];
     }
 
-    public function withValidator($validator)
-    {
-        $validator->after(function ($validator) {
-            $file = $this->file('picture');
-
-            if ($file) {
-                $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-                if (!in_array($file->getMimeType(), $allowedMimes)) {
-                    $validator->errors()->add('picture', 'Le fichier doit être une image JPEG, PNG ou WEBP.');
-                }
-            }
-        });
-    }
-
     protected function failedValidation(Validator $validator)
     {
-        throw new HttpResponseException(response()->json([
-            'errors' => $validator->errors()
-        ], 422));
+        throw new HttpResponseException(
+            response()->json([
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422)
+        );
     }
 }

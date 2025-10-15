@@ -30,6 +30,20 @@ class UpdateHotelRequest extends FormRequest
         ];
     }
 
+    protected function prepareForValidation(): void
+    {
+        $input = $this->all();
+        foreach (['name','address1','address2','zipcode','city','country'] as $field) {
+            if (isset($input[$field]) && is_string($input[$field])) {
+                $input[$field] = strip_tags($input[$field]);
+            }
+        }
+        if (isset($input['description']) && is_string($input['description'])) {
+            $input['description'] = strip_tags($input['description']);
+        }
+        $this->replace($input);
+    }
+
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException(response()->json([

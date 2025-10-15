@@ -24,30 +24,58 @@ export function useHotelPhotos(
 
   const handleUpload = (e: ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return
-    
-    const MAX_FILE_SIZE = 2 * 1024 * 1024 // 2 MB en bytes
+  
+    const MAX_FILE_SIZE = 2 * 1024 * 1024 // 2 MB
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
     const validFiles: PhotoFile[] = []
-    
+    const acceptedFileList: File[] = []
+  
     Array.from(e.target.files).forEach((file) => {
       if (file.size > MAX_FILE_SIZE) {
         toast({
           title: 'Fichier trop volumineux',
-          description: `${file.name} dépasse la limite de 2 MB (${(file.size / 1024 / 1024).toFixed(1)} MB). Veuillez choisir un fichier plus petit.`,
+          description: `${file.name} dépasse la limite de 2 MB (${(file.size / 1024 / 1024).toFixed(1)} MB).
+          Veuillez choisir un fichier plus petit.`,
           status: 'error',
           duration: 5000,
           isClosable: true,
         })
         return
       }
-      
+  
+      if (!allowedTypes.includes(file.type)) {
+        toast({
+          title: 'Type de fichier invalide',
+          description: `${file.name} n’est pas une image valide (JPEG, PNG ou WEBP uniquement).`,
+          status: 'error',
+          duration: 5000,
+          isClosable: true,
+        })
+        return
+      }
+  
+      // ✅ Si tout est OK :
       validFiles.push({
         file,
         preview: URL.createObjectURL(file),
-        position: undefined, // Position à définir par l'utilisateur
+        position: undefined,
       })
+      acceptedFileList.push(file)
     })
-    
-    setFiles((prev) => [...prev, ...validFiles])
+  
+    if (validFiles.length > 0) {
+      setFiles((prev) => [...prev, ...validFiles])
+    }
+  
+    // 🧠 Si on a des fichiers valides → on recrée une FileList propre
+    // Sinon on vide complètement l’input
+    if (acceptedFileList.length > 0) {
+      const dataTransfer = new DataTransfer()
+      acceptedFileList.forEach((f) => dataTransfer.items.add(f))
+      e.target.files = dataTransfer.files
+    } else {
+      e.target.value = ''
+    }
   }
 
   const removeFile = (index: number) => {
@@ -66,7 +94,7 @@ export function useHotelPhotos(
       .map(f => f.position)
       .filter(pos => pos !== undefined && pos !== null && pos > 0)
     
-    // Vérifier les doublons dans les nouvelles photos
+    // Vérifier les positions doublons dans les nouvelles photos
     const duplicates = newPositions.filter((pos, index) => newPositions.indexOf(pos) !== index)
     if (duplicates.length > 0) {
       const uniqueDuplicates = [...new Set(duplicates)]

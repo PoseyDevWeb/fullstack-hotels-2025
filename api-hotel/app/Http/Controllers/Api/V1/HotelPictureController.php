@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UploadPictureRequest;
 use App\Http\Requests\UpdateHotelPictureRequest;
@@ -13,7 +12,9 @@ use Illuminate\Http\JsonResponse;
 
 class HotelPictureController extends Controller
 {
-    public function __construct(private PictureService $pictureService) {}
+    public function __construct(private PictureService $pictureService)
+    {
+    }
 
     /**
      * POST /api/hotels/{hotel}/pictures

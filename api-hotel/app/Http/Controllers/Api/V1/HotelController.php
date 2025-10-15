@@ -25,7 +25,7 @@ class HotelController extends Controller
         // 🔍 Filtre simple (nom, ville, pays)
         if ($request->has('q')) {
             $search = $request->get('q');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'ILIKE', "%{$search}%")
                   ->orWhere('city', 'ILIKE', "%{$search}%")
                   ->orWhere('country', 'ILIKE', "%{$search}%");

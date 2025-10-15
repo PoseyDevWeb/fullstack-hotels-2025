@@ -20,6 +20,9 @@ echo "🔄 Vérification des migrations..."
 php artisan migrate --force
 php artisan db:seed --force
 
+# Création du lien symbolique storage/public → public/storage
+php artisan storage:link
+
 # Nettoyer les caches si en mode développement
 if [ "$APP_ENV" = "local" ]; then
     echo "🧹 Nettoyage des caches (mode développement)..."
