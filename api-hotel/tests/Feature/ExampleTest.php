@@ -12,7 +12,8 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
-        $response = $this->get('/');
+        // Use the built-in health route configured in bootstrap/app.php
+        $response = $this->get('/up');
 
         $response->assertStatus(200);
     }
