@@ -68,15 +68,15 @@ ci-e2e:
 # Dev / Test Servers
 #########################################################
 
-start-backend-test:
+start-back-test:
 	@echo "⚡ Starting Laravel backend (testing)..."
 	cd api-hotel && php artisan serve --env=testing --port=8000
 
-start-backend:
+start-back:
 	@echo "⚡ Starting Laravel backend (testing)..."
 	cd api-hotel && php artisan serve --env=testing --port=8000
 
-start-frontend:
+start-client:
 	@echo "⚡ Starting Next.js frontend..."
 	cd frontend-hotel && npm run dev
 
@@ -93,7 +93,7 @@ migrate-test-db:
 # ------------------------------------------------
 # All tests combined
 # ------------------------------------------------
-all-backend-test:
+all-back-test:
 	@echo "\n===================="
 	@echo "🚀 Starting Backend Tests"
 	@echo "===================="
@@ -101,11 +101,12 @@ all-backend-test:
 	make ci-backend
 	@echo "\n✅ Backend tests finished successfully!\n"
 
-all-frontend-test:
+all-client-test:
 	@echo "\n===================="
 	@echo "🚀 Starting Frontend Tests"
 	@echo "===================="
 	make ci-frontend
+	make ci-e2e
 	@echo "\n✅ Frontend tests finished successfully!\n"
 
 all-tests:

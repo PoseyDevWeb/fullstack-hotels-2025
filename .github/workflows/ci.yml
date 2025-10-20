@@ -1,4 +1,4 @@
-name: 🔵 CI — Lint + Tests (Laravel & Next.js)
+name: 🔵 CI — 
 
 on:
   push:
@@ -37,7 +37,6 @@ jobs:
       - name: 🧹 Run ESLint + Prettier check
         run: npm run lint
 
-
   # -----------------------------------------------------------
   # 🔹 LINT BACKEND (Laravel / PHP)
   # -----------------------------------------------------------
@@ -60,12 +59,18 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      - name: ⚙️ Prepare Laravel folders
+        run: |
+          mkdir -p bootstrap/cache
+          mkdir -p storage/framework/{sessions,views,cache}
+          mkdir -p storage/logs
+          chmod -R 775 bootstrap/cache storage
+
       - name: 📦 Install dependencies
         run: composer install --prefer-dist --no-progress
 
       - name: 🧹 Run Laravel Pint (dry-run)
         run: composer fix -- --dry-run
-
 
   # -----------------------------------------------------------
   # 🔹 BACKEND TESTS (Laravel PHPUnit)
@@ -104,10 +109,16 @@ jobs:
           coverage: xdebug
           tools: composer:v2
 
+      - name: ⚙️ Prepare Laravel folders
+        run: |
+          mkdir -p bootstrap/cache
+          mkdir -p storage/framework/{sessions,views,cache}
+          mkdir -p storage/logs
+          chmod -R 775 bootstrap/cache storage
+
       - name: 📦 Install dependencies
         run: composer install --prefer-dist --no-progress
 
-      # 🧩 Génération de l'environnement CI à partir du modèle versionné
       - name: ⚙️ Prepare environment (.env.ci)
         run: |
           cp .env.ci.example .env.ci
@@ -127,7 +138,6 @@ jobs:
         with:
           name: laravel-logs
           path: api-hotel/storage/logs/
-
 
   # -----------------------------------------------------------
   # 🔹 FRONTEND TESTS (Next.js + Playwright)
@@ -165,6 +175,14 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      - name: ⚙️ Prepare Laravel folders
+        working-directory: api-hotel
+        run: |
+          mkdir -p bootstrap/cache
+          mkdir -p storage/framework/{sessions,views,cache}
+          mkdir -p storage/logs
+          chmod -R 775 bootstrap/cache storage
+
       - name: 📦 Install backend dependencies
         working-directory: api-hotel
         run: composer install --no-interaction --prefer-dist
@@ -183,7 +201,7 @@ jobs:
       - name: ▶️ Start Laravel backend server
         working-directory: api-hotel
         run: php artisan serve --env=testing --host=localhost --port=8000 &
-      
+
       - name: ⏳ Wait for backend to be ready
         run: |
           echo "Waiting for Laravel API..."
@@ -211,8 +229,7 @@ jobs:
 
       - name: ⚙️ Prepare test env
         run: |
-          cp .env.ci.example .env.
-          echo "NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1" >> .env
+          echo "NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1" > .env
           echo "NEXT_PUBLIC_APP_URL=http://localhost:3000" >> .env
           echo "E2E_MOCK=0" >> .env
 
@@ -225,8 +242,6 @@ jobs:
         with:
           name: playwright-report
           path: frontend-hotel/playwright-report/
-
-
 
   # -----------------------------------------------------------
   # 🔹 SUMMARY JOB
