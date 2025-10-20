@@ -1,12 +1,16 @@
-import ConfirmDialog from '@/components/ui/ConfirmDialog'
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 interface Props {
-  isOpen: boolean
-  onClose: () => void
-  onConfirm: () => void
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
 }
 
-export default function DeleteConfirmDialog({ isOpen, onClose, onConfirm }: Props) {
+export default function DeleteConfirmDialog({
+  isOpen,
+  onClose,
+  onConfirm,
+}: Props) {
   return (
     <ConfirmDialog
       isOpen={isOpen}
@@ -17,5 +21,5 @@ export default function DeleteConfirmDialog({ isOpen, onClose, onConfirm }: Prop
       confirmLabel="Supprimer"
       cancelLabel="Annuler"
     />
-  )
+  );
 }

@@ -1,81 +1,93 @@
-'use client'
+"use client";
 
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { apiFetch, deleteHotel } from '@/services/api'
-import type { Hotel } from '@/hooks/useHotels'
-import type { PhotoFile } from '@/hooks/useHotelPhotos'
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiFetch, deleteHotel } from "@/services/api";
+import type { Hotel } from "@/hooks/useHotels";
+import type { PhotoFile } from "@/hooks/useHotelPhotos";
 
 export function useCreateHotel() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (values: Partial<Hotel>) => {
-      type ApiResponse<T> = { data: T }
-      return (await apiFetch('/hotels', {
-        method: 'POST',
+      type ApiResponse<T> = { data: T };
+      return (await apiFetch("/hotels", {
+        method: "POST",
         body: JSON.stringify(values),
-      })) as ApiResponse<Hotel>
+      })) as ApiResponse<Hotel>;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['hotels'] })
+      queryClient.invalidateQueries({ queryKey: ["hotels"] });
     },
-  })
+  });
 }
 
 export function useUpdateHotel() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, values }: { id: string; values: Partial<Hotel> }) => {
+    mutationFn: async ({
+      id,
+      values,
+    }: {
+      id: string;
+      values: Partial<Hotel>;
+    }) => {
       return await apiFetch(`/hotels/${id}`, {
-        method: 'PUT',
+        method: "PUT",
         body: JSON.stringify(values),
-      })
+      });
     },
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['hotels'] })
+      queryClient.invalidateQueries({ queryKey: ["hotels"] });
       if (variables?.id) {
-        queryClient.invalidateQueries({ queryKey: ['hotel', variables.id] })
+        queryClient.invalidateQueries({ queryKey: ["hotel", variables.id] });
       }
     },
-  })
+  });
 }
 
 export function useDeleteHotel() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await deleteHotel(id)
+      await deleteHotel(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['hotels'] })
+      queryClient.invalidateQueries({ queryKey: ["hotels"] });
     },
-  })
+  });
 }
 
 export function useUploadHotelPictures() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ hotelId, files }: { hotelId: string; files: PhotoFile[] }) => {
-      if (!files?.length || !hotelId) return
+    mutationFn: async ({
+      hotelId,
+      files,
+    }: {
+      hotelId: string;
+      files: PhotoFile[];
+    }) => {
+      if (!files?.length || !hotelId) return;
       await Promise.all(
-        files.map(async (fileWithPosition) => {
-          const formData = new FormData()
-          formData.append('picture', fileWithPosition.file)
+        files.map(async fileWithPosition => {
+          const formData = new FormData();
+          formData.append("picture", fileWithPosition.file);
           if (fileWithPosition.position) {
-            formData.append('position', fileWithPosition.position.toString())
+            formData.append("position", fileWithPosition.position.toString());
           }
           await apiFetch(`/hotels/${hotelId}/pictures`, {
-            method: 'POST',
+            method: "POST",
             body: formData,
-          })
+          });
         })
-      )
+      );
     },
     onSuccess: (_data, variables) => {
       if (variables?.hotelId) {
-        queryClient.invalidateQueries({ queryKey: ['hotel', variables.hotelId] })
+        queryClient.invalidateQueries({
+          queryKey: ["hotel", variables.hotelId],
+        });
       }
     },
-  })
+  });
 }
-
-

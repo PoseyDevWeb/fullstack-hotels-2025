@@ -10,11 +10,7 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
-  ...compat.extends(
-    "next/core-web-vitals", 
-    "next/typescript",
-    "prettier"
-  ),
+  ...compat.extends("next/core-web-vitals", "next/typescript", "prettier"),
   {
     rules: {
       // Règles personnalisées
@@ -22,7 +18,7 @@ const eslintConfig = [
       "@typescript-eslint/no-unused-vars": "warn",
       "prefer-const": "error",
       "no-var": "error",
-      
+
       // Règles pour Chakra UI
       "react/jsx-no-undef": "off",
     },

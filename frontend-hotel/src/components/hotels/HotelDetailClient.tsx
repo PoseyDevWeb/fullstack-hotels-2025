@@ -1,86 +1,103 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
+import { useState } from "react";
 import {
-  Box, Heading, Text, Stack, Badge, Button, Flex,
-  Spinner, useToast, Link as ChakraLink,
-} from '@chakra-ui/react'
-import NextLink from 'next/link'
-import { useRouter } from 'next/navigation'
-import HotelGallery from './HotelGallery/HotelGallery'
-import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import { useHotel } from '@/hooks/useHotel'
-import { useDeleteHotel } from '@/hooks/useHotelMutations'
+  Box,
+  Heading,
+  Text,
+  Stack,
+  Badge,
+  Button,
+  Flex,
+  Spinner,
+  useToast,
+  Link as ChakraLink,
+} from "@chakra-ui/react";
+import NextLink from "next/link";
+import { useRouter } from "next/navigation";
+import HotelGallery from "./HotelGallery/HotelGallery";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { useHotel } from "@/hooks/useHotel";
+import { useDeleteHotel } from "@/hooks/useHotelMutations";
 
 interface Props {
-  hotelId: string
+  hotelId: string;
 }
 
 export default function HotelDetailClient({ hotelId }: Props) {
-  const { data: hotel, isLoading } = useHotel(hotelId)
-  const [deleting, setDeleting] = useState(false)
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const toast = useToast()
-  const router = useRouter()
+  const { data: hotel, isLoading } = useHotel(hotelId);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const toast = useToast();
+  const router = useRouter();
 
-  const deleteMutation = useDeleteHotel()
-
+  const deleteMutation = useDeleteHotel();
 
   const handleDelete = async () => {
-    setDeleting(true)
+    setDeleting(true);
     try {
-      await deleteMutation.mutateAsync(hotelId)
+      await deleteMutation.mutateAsync(hotelId);
       toast({
-        title: 'Supprimé',
+        title: "Supprimé",
         description: "L’hôtel a été supprimé",
-        status: 'success',
+        status: "success",
         duration: 3000,
         isClosable: true,
-      })
-      router.push('/hotels')
+      });
+      router.push("/hotels");
     } catch (err: unknown) {
-      const e = err as Error
+      const e = err as Error;
       toast({
-        title: 'Erreur',
-        description: e?.message || 'Impossible de supprimer',
-        status: 'error',
-      })
+        title: "Erreur",
+        description: e?.message || "Impossible de supprimer",
+        status: "error",
+      });
     } finally {
-      setDeleting(false)
-      setConfirmOpen(false)
+      setDeleting(false);
+      setConfirmOpen(false);
     }
-  }
+  };
 
   if (isLoading) {
     return (
       <Flex align="center" justify="center" py={20}>
         <Spinner size="xl" />
       </Flex>
-    )
+    );
   }
 
   if (!hotel) {
     return (
       <Box maxW="900px" mx="auto" py={12} px={4}>
-        <Heading size="md" mb={4}>Hôtel introuvable</Heading>
+        <Heading size="md" mb={4}>
+          Hôtel introuvable
+        </Heading>
         <Text mb={4}>L'hôtel demandé n'existe pas.</Text>
         <Button as={NextLink} href="/hotels" colorScheme="blue">
           Retour à la liste
         </Button>
       </Box>
-    )
+    );
   }
 
-  const address = [hotel!.address1, hotel!.address2, hotel!.zipcode, hotel!.city, hotel!.country]
+  const address = [
+    hotel!.address1,
+    hotel!.address2,
+    hotel!.zipcode,
+    hotel!.city,
+    hotel!.country,
+  ]
     .filter(Boolean)
-    .join(', ')
+    .join(", ");
 
   return (
     <Box maxW="1100px" mx="auto" py={8} px={4}>
       <Flex justify="space-between" align="start" mb={6} wrap="wrap" gap={4}>
         <Box>
           <Heading>{hotel.name}</Heading>
-          <Text color="gray.600" mt={2}>{address}</Text>
+          <Text color="gray.600" mt={2}>
+            {address}
+          </Text>
           <Stack direction="row" spacing={3} mt={3}>
             <Badge colorScheme="green">{hotel.city}</Badge>
             <Badge colorScheme="purple">{hotel.country}</Badge>
@@ -90,7 +107,11 @@ export default function HotelDetailClient({ hotelId }: Props) {
         </Box>
 
         <Flex align="center" gap={3}>
-          <Button as={NextLink} href={`/hotels/new?id=${hotel.id}`} colorScheme="blue">
+          <Button
+            as={NextLink}
+            href={`/hotels/new?id=${hotel.id}`}
+            colorScheme="blue"
+          >
             Modifier
           </Button>
           <Button colorScheme="red" onClick={() => setConfirmOpen(true)}>
@@ -100,23 +121,31 @@ export default function HotelDetailClient({ hotelId }: Props) {
       </Flex>
 
       <Box mb={6}>
-        <Heading size="md" mb={3}>Description</Heading>
-        <Text whiteSpace="pre-wrap" color="gray.700">{hotel.description || '—'}</Text>
+        <Heading size="md" mb={3}>
+          Description
+        </Heading>
+        <Text whiteSpace="pre-wrap" color="gray.700">
+          {hotel.description || "—"}
+        </Text>
       </Box>
 
       <Box mb={6}>
-        <Heading size="md" mb={3}>Photos</Heading>
-        <HotelGallery pictures={hotel.pictures || []}  hotelId={hotel.id}/>
+        <Heading size="md" mb={3}>
+          Photos
+        </Heading>
+        <HotelGallery pictures={hotel.pictures || []} hotelId={hotel.id} />
       </Box>
 
       <Box mb={6}>
-        <Heading size="md" mb={3}>Coordonnées</Heading>
+        <Heading size="md" mb={3}>
+          Coordonnées
+        </Heading>
         <Stack spacing={1}>
-          <Text>Latitude : {hotel.lat ?? '—'}</Text>
-          <Text>Longitude : {hotel.lng ?? '—'}</Text>
+          <Text>Latitude : {hotel.lat ?? "—"}</Text>
+          <Text>Longitude : {hotel.lng ?? "—"}</Text>
           {hotel.lat && hotel.lng && (
             <Text>
-              Lien Google Maps:{' '}
+              Lien Google Maps:{" "}
               <ChakraLink
                 href={`https://www.google.com/maps/search/?api=1&query=${hotel.lat},${hotel.lng}`}
                 isExternal
@@ -135,8 +164,8 @@ export default function HotelDetailClient({ hotelId }: Props) {
         onConfirm={handleDelete}
         title="Supprimer cet hôtel ?"
         description="Cette action est irréversible. Voulez-vous vraiment supprimer cet hôtel ?"
-        confirmLabel={deleting ? 'Suppression…' : 'Supprimer'}
+        confirmLabel={deleting ? "Suppression…" : "Supprimer"}
       />
     </Box>
-  )
+  );
 }
