@@ -22,6 +22,7 @@
 /api-hotel/.env.*
 !/api-hotel/.env.example
 !/api-hotel/.env.ci.example
+!/api-hotel/.env.docker.example
 
 # IDE / OS / divers (backend)
 /api-hotel/.idea/
@@ -46,6 +47,7 @@
 /frontend-hotel/.env*
 !/frontend-hotel/.env.example
 !/frontend-hotel/.env.ci.example
+!/frontend-hotel/.env.docker.example
 
 # IDE / OS / divers (frontend)
 /frontend-hotel/.idea/
