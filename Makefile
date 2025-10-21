@@ -85,6 +85,8 @@ ci-e2e:
 #########################################################
 
 start-back-test:
+	@echo "🗄️ Running migrations on test DB..."
+	cd api-hotel && php artisan migrate:fresh --seed  --force --env=testing
 	@echo "⚡ Starting Laravel backend (testing)..."
 	cd api-hotel && php artisan serve --env=testing --port=8000
 
@@ -98,16 +100,67 @@ start-client:
 
 start-app:
 	@echo "🚀 Starting backend and frontend..."
-	(cd api-hotel && php artisan serve --env=testing --port=8000 &) echo $$! > backend.pid
-	(cd frontend-hotel && npm run dev &) echo $$! > frontend.pid
-	@echo "✅ Both backend and frontend are running!"
+	# Vérifier si les processus sont déjà en cours
+	@if [ -f backend.pid ] && kill -0 $$(cat backend.pid) 2>/dev/null; then \
+		echo "⚠️  Backend already running (PID: $$(cat backend.pid))"; \
+	else \
+		echo "🟢 Starting backend Laravel..."; \
+		cd api-hotel && nohup php artisan serve --port=8000 > ../backend.log 2>&1 & \
+		echo $$! > ../backend.pid; \
+		sleep 3; \
+		if kill -0 $$(cat ../backend.pid) 2>/dev/null; then \
+			echo "✅ Backend started (PID: $$(cat ../backend.pid))"; \
+		else \
+			echo "❌ Backend failed to start"; \
+			exit 1; \
+		fi; \
+	fi
+	@if [ -f frontend.pid ] && kill -0 $$(cat frontend.pid) 2>/dev/null; then \
+		echo "⚠️  Frontend already running (PID: $$(cat frontend.pid))"; \
+	else \
+		echo "🟢 Starting frontend Next.js..."; \
+		cd frontend-hotel && nohup npm run dev > ../frontend.log 2>&1 & \
+		echo $$! > ../frontend.pid; \
+		sleep 5; \
+		if kill -0 $$(cat ../frontend.pid) 2>/dev/null; then \
+			echo "✅ Frontend started (PID: $$(cat ../frontend.pid))"; \
+		else \
+			echo "❌ Frontend failed to start"; \
+			exit 1; \
+		fi; \
+	fi
+	@echo ""
+	@echo "🌐 Backend: http://localhost:8000"
+	@echo "🌐 Frontend: http://localhost:3000"
+	@echo "📋 Logs: backend.log, frontend.log"
+	@echo "🛑 Stop with: make stop-app"
+
 
 
 stop-app:
 	@echo "🛑 Stopping backend and frontend..."
-	@kill $$(cat backend.pid) || true
-	@kill $$(cat frontend.pid) || true
-	@rm -f backend.pid frontend.pid
+	@if [ -f backend.pid ]; then \
+		if kill -0 $$(cat backend.pid) 2>/dev/null; then \
+			echo "Stopping backend (PID: $$(cat backend.pid))"; \
+			kill $$(cat backend.pid) || true; \
+		else \
+			echo "Backend process not running"; \
+		fi; \
+		rm -f backend.pid; \
+	else \
+		echo "No backend.pid file found"; \
+	fi
+	@if [ -f frontend.pid ]; then \
+		if kill -0 $$(cat frontend.pid) 2>/dev/null; then \
+			echo "Stopping frontend (PID: $$(cat frontend.pid))"; \
+			kill $$(cat frontend.pid) || true; \
+		else \
+			echo "Frontend process not running"; \
+		fi; \
+		rm -f frontend.pid; \
+	else \
+		echo "No frontend.pid file found"; \
+	fi
 	@echo "✅ All stopped!"
 
 #########################################################
