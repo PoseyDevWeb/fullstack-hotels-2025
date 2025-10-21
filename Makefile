@@ -1,17 +1,24 @@
-.PHONY: lint-backend ci-backend ci-frontend ci-e2e start-backend start-frontend migrate-test-db
+.PHONY: lint-backend ci-backend ci-frontend ci-e2e start-backend start-frontend migrate-test-db docker-up docker-down
+
+
+# Usage:
+# - Sans Docker: tout se lance localement
+# - Avec Docker: tout se lance dans les conteneurs
+
+
 
 #########################################################
 # Backend
 #########################################################
 
-lint-backend:
+lint-back:
 	@echo
 	@echo "🔵 Running Laravel Pint (PHP CS Fixer) globally..."
 	cd api-hotel && \
 	composer fix -- --dry-run || { echo "❌ Pint failed"; exit 1; }
 	@echo "✅ Laravel Pint finished successfully!"
 
-ci-backend:
+ci-back:
 	@echo
 	@echo "📦 Installing backend dependencies..."
 	cd api-hotel && \
@@ -28,7 +35,7 @@ ci-backend:
 # Frontend
 #########################################################
 
-ci-frontend:
+lint-client:
 	@echo
 	@echo "📁 Entering frontend-hotel directory..."
 	cd frontend-hotel && \
@@ -74,13 +81,25 @@ start-back-test:
 
 start-back:
 	@echo "⚡ Starting Laravel backend (testing)..."
-	cd api-hotel && php artisan serve --env=testing --port=8000
+	cd api-hotel && php artisan serve --env=dev --port=8000
 
 start-client:
 	@echo "⚡ Starting Next.js frontend..."
 	cd frontend-hotel && npm run dev
 
-start-app:	start-backend start-frontend
+start-app:
+	@echo "🚀 Starting backend and frontend..."
+	(cd api-hotel && php artisan serve --env=testing --port=8000 &) echo $$! > backend.pid
+	(cd frontend-hotel && npm run dev &) echo $$! > frontend.pid
+	@echo "✅ Both backend and frontend are running!"
+
+
+stop-app:
+	@echo "🛑 Stopping backend and frontend..."
+	@kill $$(cat backend.pid) || true
+	@kill $$(cat frontend.pid) || true
+	@rm -f backend.pid frontend.pid
+	@echo "✅ All stopped!"
 
 #########################################################
 # DB Management
@@ -97,15 +116,15 @@ all-back-test:
 	@echo "\n===================="
 	@echo "🚀 Starting Backend Tests"
 	@echo "===================="
-	make lint-backend
-	make ci-backend
+	make lint-back
+	make ci-back
 	@echo "\n✅ Backend tests finished successfully!\n"
 
 all-client-test:
 	@echo "\n===================="
 	@echo "🚀 Starting Frontend Tests"
 	@echo "===================="
-	make ci-frontend
+	make lint-client
 	make ci-e2e
 	@echo "\n✅ Frontend tests finished successfully!\n"
 
@@ -113,7 +132,135 @@ all-tests:
 	@echo "\n===================="
 	@echo "🚀 Running ALL tests"
 	@echo "===================="
-	make all-backend-test
-	make all-frontend-test
+	make all-back-test
+	make all-client-test
 	make ci-e2e
 	@echo "\n🎉 ALL tests passed successfully! Congratulations! 🚀\n"
+
+
+#####################################################################################
+# WITH DOCKER 
+#####################################################################################
+
+
+
+#########################################################
+# Docker commands
+#########################################################
+
+docker-up:
+	@echo "🟢 Starting all Docker services..."
+	docker-compose up -d
+	@echo "✅ Docker services are up"
+
+docker-down:
+	@echo "🔴 Stopping all Docker services..."
+	docker-compose down
+	@echo "✅ Docker services stopped"
+
+#########################################################
+# Backend (Laravel) inside Docker
+#########################################################
+
+lint-back-docker:
+	@echo
+	@echo "🔵 Running Laravel Pint (PHP CS Fixer) inside Docker..."
+	docker-compose exec api composer fix -- --dry-run || { echo "❌ Pint failed"; exit 1; }
+	@echo "✅ Laravel Pint finished successfully!"
+
+ci-back-docker:
+	@echo
+	@echo "📦 Installing backend dependencies inside Docker..."
+	docker-compose exec api composer install --no-interaction --prefer-dist
+	@echo "🔑 Generating app key..."
+	docker-compose exec api php artisan key:generate --force --env=testing
+	@echo "🗄️ Migrating and seeding test database..."
+	docker-compose exec api php artisan migrate:fresh --seed --force --env=testing
+	@echo "🧪 Running all Laravel tests..."
+	docker-compose exec api php artisan test --env=testing || { echo "❌ Backend tests failed"; exit 1; }
+	@echo "\n✅ All Laravel tests passed! 🚀\n"
+
+#########################################################
+# Frontend (Next.js) inside Docker
+#########################################################
+
+lint-client-docker:
+	@echo
+	@echo "📁 Entering frontend-hotel inside Docker..."
+	docker-compose exec frontend sh -c "npm ci && npm run lint && npm run format-check && npm run type-check" || { echo "❌ Frontend checks failed"; exit 1; }
+	@echo "✅ Frontend checks completed successfully!"
+
+#########################################################
+# E2E Tests inside Docker
+#########################################################
+
+ci-e2e-docker:
+	@echo "🚀 Starting backend and frontend for E2E tests inside Docker..."
+	# Start backend + frontend containers in detached mode
+	docker-compose up -d api frontend
+	# Wait for backend to be healthy
+	@echo "🔎 Waiting for backend to be ready..."
+	@until docker-compose exec api curl -s http://localhost:8000/health > /dev/null; do echo "Waiting for backend..."; sleep 1; done
+	@echo "✅ Backend is ready"
+	# Run Playwright tests from frontend container
+	@echo "🧪 Running Playwright E2E tests..."
+	docker-compose exec frontend npx playwright test --reporter=dot || { echo "❌ E2E tests failed"; exit 1; }
+	@echo "✅ Playwright E2E tests passed! 🎉"
+	# Stop backend and frontend containers after tests
+	@echo "🛑 Stopping backend and frontend containers..."
+	docker-compose stop api frontend
+
+
+#########################################################
+# Dev / Test Servers inside Docker
+#########################################################
+
+start-back-test-docker:
+	@echo "⚡ Starting Laravel backend (testing) inside Docker..."
+	docker-compose exec -d api php artisan serve --env=testing --host=0.0.0.0 --port=8000
+
+start-back-docker:
+	@echo "⚡ Starting Laravel backend inside Docker..."
+	docker-compose exec -d api php artisan serve --host=0.0.0.0 --port=8000
+
+start-client-docker:
+	@echo "⚡ Starting Next.js frontend inside Docker..."
+	docker-compose exec -d frontend npm run dev
+
+
+#########################################################
+# DB Management inside Docker
+#########################################################
+
+migrate-test-db-docker:
+	@echo "🗄️ Running migrations on test DB inside Docker..."
+	docker-compose exec api php artisan migrate --force --env=testing
+
+#########################################################
+# All tests combined inside Docker
+#########################################################
+
+all-back-test-docker:
+	@echo "\n===================="
+	@echo "🚀 Starting Backend Tests inside Docker"
+	@echo "===================="
+	make lint-back-docker
+	make ci-back-docker
+	@echo "\n✅ Backend tests finished successfully!\n"
+
+all-client-test-docker:
+	@echo "\n===================="
+	@echo "🚀 Starting Frontend Tests inside Docker"
+	@echo "===================="
+	make lint-client-docker
+	make ci-e2e-docker
+	@echo "\n✅ Frontend tests finished successfully!\n"
+
+all-tests-docker:
+	@echo "\n===================="
+	@echo "🚀 Running ALL tests inside Docker"
+	@echo "===================="
+	make all-back-test-docker
+	make all-client-test-docker
+	@echo "\n🎉 ALL tests passed successfully! Congratulations! 🚀\n"
+
