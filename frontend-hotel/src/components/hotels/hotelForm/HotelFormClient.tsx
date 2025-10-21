@@ -1,12 +1,12 @@
 // src/components/hotels/hotelForm/HotelFormClient.tsx
-'use client'
+"use client";
 
-import { useSearchParams } from 'next/navigation'
-import HotelForm from './HotelForm'
+import { useSearchParams } from "next/navigation";
+import HotelForm from "./HotelForm";
 
 export default function HotelFormClient() {
-  const search = useSearchParams()
-  const id = search?.get('id') ?? undefined
+  const search = useSearchParams();
+  const id = search?.get("id") ?? undefined;
 
-  return <HotelForm hotelId={id} />
+  return <HotelForm hotelId={id} />;
 }

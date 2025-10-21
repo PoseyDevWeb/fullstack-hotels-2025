@@ -1,0 +1,54 @@
+# Global
+.DS_Store
+*.log
+.env*
+!.env.example
+!.env.ci.example
+
+# --- API Laravel ---
+/api-hotel/vendor/
+/api-hotel/node_modules/
+/api-hotel/storage/
+/api-hotel/public/storage
+/api-hotel/bootstrap/cache/
+/api-hotel/public/hot
+/api-hotel/public/build/
+/api-hotel/.phpunit.cache
+/api-hotel/.php-cs-fixer.cache
+/api-hotel/composer.phar
+
+# Env Laravel
+/api-hotel/.env
+/api-hotel/.env.*
+!/api-hotel/.env.example
+!/api-hotel/.env.ci.example
+
+# IDE / OS / divers (backend)
+/api-hotel/.idea/
+/api-hotel/.vscode/
+/api-hotel/.DS_Store
+/api-hotel/npm-debug.log*
+/api-hotel/yarn-debug.log*
+/api-hotel/yarn-error.log*
+
+# --- Frontend Next.js ---
+/frontend-hotel/node_modules/
+/frontend-hotel/.next/
+/frontend-hotel/out/
+/frontend-hotel/.vercel/
+/frontend-hotel/.turbo/
+/frontend-hotel/coverage/
+/frontend-hotel/playwright-report/
+/frontend-hotel/test-results/
+/frontend-hotel/.eslintcache
+
+# Env Next.js
+/frontend-hotel/.env*
+!/frontend-hotel/.env.example
+!/frontend-hotel/.env.ci.example
+
+# IDE / OS / divers (frontend)
+/frontend-hotel/.idea/
+/frontend-hotel/.vscode/
+/frontend-hotel/.DS_Store
+/frontend-hotel/*.log

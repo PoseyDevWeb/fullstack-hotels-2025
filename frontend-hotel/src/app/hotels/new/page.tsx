@@ -1,7 +1,7 @@
 // src/app/hotels/new/page.tsx
-import HotelFormClient from '@/components/hotels/hotelForm/HotelFormClient'
-import { Box } from '@chakra-ui/react'
-import { Suspense } from 'react'
+import HotelFormClient from "@/components/hotels/hotelForm/HotelFormClient";
+import { Box } from "@chakra-ui/react";
+import { Suspense } from "react";
 
 export default function HotelNewPage() {
   return (
@@ -10,6 +10,5 @@ export default function HotelNewPage() {
         <HotelFormClient />
       </Suspense>
     </Box>
-  )
+  );
 }
-

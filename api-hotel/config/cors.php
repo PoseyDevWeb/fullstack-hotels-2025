@@ -24,8 +24,9 @@ return [
     | Ici ton frontend Next.js
     */
     'allowed_origins' => [
-        env('FRONT_URL'),
-        env('FRONT_URL_PROD'),
+        // env('FRONT_URL'),
+        // env('FRONT_URL_PROD'),
+        '*'
     ],
     /*
     |--------------------------------------------------------------------------

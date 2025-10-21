@@ -11,7 +11,6 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        // ✅ callback ici pour le rate limiter
         then: function () {
             RateLimiter::for('api', function ($request) {
                 return Limit::perMinute(60)->by($request->ip());
@@ -19,69 +18,34 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // ✅ Active le CORS
+        $middleware->use([
+            \Illuminate\Http\Middleware\HandleCors::class,
+        ]);
     })
     ->withExceptions(function ($exceptions) {
         $exceptions->renderable(function (\Throwable $e, $request) {
-    
-            // On ne touche qu'aux routes API
             if ($request->is('api/*') || $request->expectsJson()) {
-    
-                $status = 500; // défaut
-                $message = 'Server Error';
-                $errors = null;
-    
-                // Gestion des exceptions HTTP spécifiques
-                if (method_exists($e, 'getStatusCode')) {
-                    $status = $e->getStatusCode();
-    
-                    switch ($status) {
-                        case 400:
-                            $message = 'Bad Request.';
-                            break;
-                        case 401:
-                            $message = 'Unauthorized. Please authenticate.';
-                            break;
-                        case 403:
-                            $message = 'Forbidden. You do not have access.';
-                            break;
-                        case 404:
-                            $message = 'Resource not found';
-                            break;
-                        case 405:
-                            $message = 'Method not allowed.';
-                            break;
-                        case 422:
-                            $message = 'Validation failed';
-                            // Extraire les erreurs de validation
-                            if (method_exists($e, 'errors')) {
-                                $errors = $e->errors();
-                            }
-                            break;
-                        case 429:
-                            $message = 'Too many requests. Try again later.';
-                            break;
-                        case 500:
-                            $message = 'Internal Server Error. Please try again later.';
-                            break;
-                        default:
-                            $message =  $e->getMessage();
-                            break;
-                    }
+                $status = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
+                $message = match ($status) {
+                    400 => 'Bad Request.',
+                    401 => 'Unauthorized. Please authenticate.',
+                    403 => 'Forbidden. You do not have access.',
+                    404 => 'Resource not found',
+                    405 => 'Method not allowed.',
+                    422 => 'Validation failed',
+                    429 => 'Too many requests. Try again later.',
+                    500 => 'Internal Server Error. Please try again later.',
+                    default => $e->getMessage(),
+                };
+
+                $payload = ['status' => 'error', 'message' => $message];
+                if (method_exists($e, 'errors')) {
+                    $payload['errors'] = $e->errors();
                 }
-    
-                $payload = [
-                    'status' => 'error',
-                    'message' => $message,
-                ];
-    
-                if ($errors) {
-                    $payload['errors'] = $errors;
-                }
-    
+
                 return response()->json($payload, $status);
             }
         });
     })
-    
     ->create();

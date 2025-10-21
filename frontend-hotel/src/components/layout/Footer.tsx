@@ -1,4 +1,4 @@
-import { Box, Text } from '@chakra-ui/react'
+import { Box, Text } from "@chakra-ui/react";
 
 export const Footer = () => (
   <Box textAlign="center" py={3} bg="gray.100">
@@ -6,4 +6,4 @@ export const Footer = () => (
       © {new Date().getFullYear()} Hotels App — Test FullStack 2025
     </Text>
   </Box>
-)
+);
