@@ -38,9 +38,9 @@ class PictureService
 
     public function deletePicture(HotelPicture $picture): void
     {
-        // Supprimer le fichier physique
-        if ($picture->filepath && Storage::exists("public/{$picture->filepath}")) {
-            Storage::delete("public/{$picture->filepath}");
+        // Supprimer le fichier physique sur le disque "public"
+        if ($picture->filepath && Storage::disk('public')->exists($picture->filepath)) {
+            Storage::disk('public')->delete($picture->filepath);
         }
 
         // Supprimer l'enregistrement en base

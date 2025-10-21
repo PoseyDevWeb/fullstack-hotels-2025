@@ -54,3 +54,8 @@
 /frontend-hotel/.vscode/
 /frontend-hotel/.DS_Store
 /frontend-hotel/*.log
+
+backend.log
+backend.pid
+frontend.log
+frontend.pid

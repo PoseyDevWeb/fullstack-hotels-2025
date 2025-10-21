@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Class Hotel
@@ -52,5 +53,22 @@ class Hotel extends Model
     public function pictures()
     {
         return $this->hasMany(HotelPicture::class, 'hotel_id');
+    }
+
+    /**
+     * Boot method to handle file deletion when hotel is deleted
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        // Supprimer les fichiers physiques des photos quand l'hôtel est supprimé
+        static::deleting(function ($hotel) {
+            foreach ($hotel->pictures as $picture) {
+                if ($picture->filepath && Storage::disk('public')->exists($picture->filepath)) {
+                    Storage::disk('public')->delete($picture->filepath);
+                }
+            }
+        });
     }
 }
