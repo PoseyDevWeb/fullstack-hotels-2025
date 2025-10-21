@@ -1,9 +1,18 @@
-.PHONY: lint-backend ci-backend ci-frontend ci-e2e start-backend start-frontend migrate-test-db docker-up docker-down
+.PHONY: lint-back ci-back lint-client ci-e2e start-back start-back-test start-client start-app stop-app migrate-test-db \
+	docker-up docker-down lint-back-docker ci-back-docker lint-client-docker ci-e2e-docker \
+	start-back-docker start-back-test-docker start-client-docker migrate-test-db-docker \
+	all-back-test all-client-test all-tests all-back-test-docker all-client-test-docker all-tests-docker
 
 
 # Usage:
 # - Sans Docker: tout se lance localement
 # - Avec Docker: tout se lance dans les conteneurs
+
+
+#########################################################
+# SANS DOCKER
+#########################################################
+
 
 
 
@@ -138,8 +147,12 @@ all-tests:
 	@echo "\n🎉 ALL tests passed successfully! Congratulations! 🚀\n"
 
 
+
+
+
+
 #####################################################################################
-# WITH DOCKER 
+# AVEC DOCKER 
 #####################################################################################
 
 
