@@ -287,8 +287,12 @@ Voir la documentation détaillée dans le README de l’API ci‑dessous.
 
 ## 📚 Documentation détaillée par application
 
-- API Laravel: `api-hotel/README.md`
-- Front Next.js: `frontend-hotel/README.md`
+- **[API Laravel](api-hotel/README.md)** - Documentation complète de l'API REST
+- **[Front Next.js](frontend-hotel/README.md)** - Documentation du frontend React
+
+Ces documents couvrent:
+- **API** : Endpoints, exemples de réponses, validation, codes d'erreur
+- **Frontend** : Architecture, pages, composants, hooks, services API, scripts
 
 Ces documents couvrent:
 - Endpoints, exemples de réponses, validation (API)
