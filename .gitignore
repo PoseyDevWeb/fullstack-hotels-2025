@@ -45,7 +45,7 @@
 
 # Env Next.js
 /frontend-hotel/.env*
-!/frontend-hotel/.env.example
+!/frontend-hotel/.env.local.example
 !/frontend-hotel/.env.ci.example
 !/frontend-hotel/.env.docker.example
 
